@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Flight to the Field – Partner Seating Chart</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; background:#f3f4f6; color:#111827; }
+    body { margin:0; padding:20px; display:flex; justify-content:center; }
+    .app { max-width:1100px; width:100%; background:#fff; border-radius:18px;
+      box-shadow:0 18px 40px rgba(15,23,42,0.1); padding:24px 24px 32px; }
+
+    h1 { margin:0 0 4px; font-size:1.7rem; font-weight:700; }
+    .subtitle { margin-bottom:18px; color:#6b7280; font-size:0.9rem; }
+
+    .top-row { display:flex; flex-wrap:wrap; gap:16px; margin-bottom:10px; }
+    .card { background:#f9fafb; border-radius:14px; padding:12px 14px; border:1px solid #e5e7eb; }
+    .card.stats { flex:2; min-width:260px; }
+    .card.legend { flex:1.2; min-width:220px; }
+
+    .stats-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:8px 16px; font-size:0.85rem; }
+    .stat-label { color:#6b7280; }
+    .stat-value { font-weight:600; font-size:1rem; }
+    .highlight { color:#047857; font-weight:700; font-size:1.05rem; }
+
+    .legend-item { display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:0.85rem; }
+    .legend-swatch { width:16px; height:16px; border-radius:4px; border:1px solid rgba(0,0,0,0.1); }
+    .swatch-first { background:#fef3c7; }
+    .swatch-business { background:#dbeafe; }
+    .swatch-comfort { background:#fde68a; }
+    .swatch-economy { background:#e5e7eb; }
+    .swatch-funded { background:#bbf7d0; }
+
+    /* Progress */
+    .progress-container { margin-top:6px; margin-bottom:16px; }
+    .progress-label-row { display:flex; justify-content:space-between; font-size:0.8rem; color:#4b5563; margin-bottom:4px; }
+    .progress-caption { color:#9ca3af; }
+    .progress-bar { width:100%; height:10px; border-radius:999px; background:#e5e7eb; overflow:hidden; }
+    .progress-fill { height:100%; width:0; transition:width .25s ease, background-color .25s ease; }
+    .progress-low { background:#9ca3af; }
+    .progress-mid { background:#3b82f6; }
+    .progress-high { background:#f59e0b; }
+    .progress-full { background:#16a34a; }
+
+    /* Plane */
+    .plane-wrapper { margin-top:10px; display:flex; justify-content:center; width:100%; }
+    .plane-shell { padding:32px; border-radius:999px 999px 80px 80px;
+      border:1px solid #e5e7eb; background:linear-gradient(180deg,#f9fafb,#e5e7eb);
+      transform-origin:top center; transition:transform .25s ease; }
+    .nose { width:40%; height:18px; margin:0 auto 12px; border-radius:999px;
+      background:radial-gradient(circle at 50% 0,#e5e7eb,#cbd5f5); }
+
+    .cabin-section { margin-bottom:14px; }
+    .cabin-title { font-size:0.85rem; font-weight:600; color:#4b5563; margin-bottom:4px;
+      display:flex; justify-content:space-between; }
+    .cabin-note { font-size:0.75rem; color:#9ca3af; }
+
+    .seat-grid { display:flex; flex-direction:column; gap:4px; }
+    .seat-row { display:flex; align-items:center; gap:6px; justify-content:center; }
+    .row-label { width:22px; text-align:right; font-size:0.7rem; color:#9ca3af; }
+
+    .seat-block { display:flex; gap:4px; align-items:center; }
+    .aisle { width:10px; }
+
+    .seat { width:26px; height:26px; border-radius:6px; border:1px solid #d1d5db;
+      cursor:pointer; display:flex; align-items:center; justify-content:center;
+      font-size:0.65rem; color:#4b5563; background:#f9fafb; }
+    .seat.first { background:#fef3c7; }
+    .seat.business { background:#dbeafe; }
+    .seat.comfort { background:#fde68a; }
+    .seat.economy { background:#e5e7eb; }
+    .seat.funded { background:#bbf7d0!important; border-color:#22c55e; color:#14532d; font-weight:600; }
+
+    /* Plane size buttons */
+    .plane-small .plane-shell { transform:scale(1.0); }
+    .plane-medium .plane-shell { transform:scale(1.25); }
+    .plane-big .plane-shell { transform:scale(1.5); }
+
+    #plane-size-toggle {
+      position:fixed; bottom:24px; right:24px; background:#2563eb; color:white;
+      border:none; padding:10px 14px; border-radius:999px; font-size:0.85rem;
+      cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,0.2); z-index:999;
+    }
+    #plane-size-toggle:hover { background:#1d4ed8; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <h1>Flight to the Field – Partner Seating Chart</h1>
+  <div class="subtitle">Click seats to mark partners. Status & size save automatically.</div>
+
+  <div class="top-row">
+    <div class="card stats">
+      <div class="stats-grid">
+        <div><div class="stat-label">Goal</div><div class="stat-value">$6,751</div></div>
+        <div><div class="stat-label">Raised</div><div class="highlight" id="raised-amount">$0</div></div>
+        <div><div class="stat-label">Still Needed</div><div class="stat-value" id="remaining-amount">$6,751</div></div>
+        <div><div class="stat-label">Seats Filled / Total</div><div class="stat-value"><span id="seats-filled">0</span> / <span id="seats-total">0</span></div></div>
+      </div>
+    </div>
+
+    <div class="card legend">
+      <div class="legend-item"><div class="legend-swatch swatch-first"></div>First – <strong>$200</strong></div>
+      <div class="legend-item"><div class="legend-swatch swatch-business"></div>Business – <strong>$100</strong></div>
+      <div class="legend-item"><div class="legend-swatch swatch-comfort"></div>Comfort Plus – <strong>$50</strong></div>
+      <div class="legend-item"><div class="legend-swatch swatch-economy"></div>Economy – <strong>$25</strong></div>
+      <hr style="border:none; border-top:1px solid #e5e7eb; margin:8px 0;">
+      <div class="legend-item"><div class="legend-swatch swatch-funded"></div>Funded seat</div>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-container">
+    <div class="progress-label-row">
+      <span id="progress-percent">0% funded</span>
+      <span class="progress-caption">Based on seats marked funded</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill progress-low" id="progress-fill"></div></div>
+  </div>
+
+  <div class="plane-wrapper">
+    <div class="plane-shell">
+      <div class="nose"></div>
+      <div id="cabin-sections"></div>
+    </div>
+  </div>
+</div>
+
+<button id="plane-size-toggle">Plane: Medium</button>
+
+<script>
+// === UPDATED SEAT CONFIG ===
+// 16 First (4×4)
+// 20 Business (5×4)
+// 12 Comfort Plus (3×4)
+// 24 Economy (4×6)
+const cabinConfig = [
+  { id:'first',    name:'First Class',    price:200, rows:4, seatsLeft:['A','B'], seatsRight:['C','D'] },
+  { id:'business', name:'Business Class', price:100, rows:5, seatsLeft:['A','B'], seatsRight:['C','D'] },
+  { id:'comfort',  name:'Comfort Plus',   price:50,  rows:3, seatsLeft:['A','B'], seatsRight:['C','D'] },
+  { id:'economy',  name:'Economy',        price:25,  rows:4, seatsLeft:['A','B','C'], seatsRight:['D','E','F'] }
+];
+
+let seats=[];
+
+function saveSeats(){ localStorage.setItem('planeSeatState',JSON.stringify(seats.map(s=>({id:s.id,funded:s.funded})))); }
+function loadSeats(){
+  const saved=JSON.parse(localStorage.getItem('planeSeatState')||'[]');
+  saved.forEach(sv=>{ const seat=seats.find(se=>se.id===sv.id); if(seat){ seat.funded=sv.funded; if(seat.funded) seat.el.classList.add('funded'); }});
+}
+
+function createSeatElement(id,cabin){
+  const el=document.createElement('div');
+  el.className=`seat ${cabin.id}`;
+  el.textContent=id.replace(/\d+/g,'');
+  el.title=`${cabin.name} – ${id} – $${cabin.price}`;
+  const obj={id, cabinId:cabin.id, amount:cabin.price, funded:false, el};
+  seats.push(obj);
+
+  el.addEventListener('click',()=>{
+    obj.funded=!obj.funded;
+    el.classList.toggle('funded');
+    updateTotals();
+    saveSeats();
+  });
+  return el;
+}
+
+function buildCabins(){
+  const wrap=document.getElementById('cabin-sections');
+  let num=1;
+  cabinConfig.forEach(cabin=>{
+    const sec=document.createElement('div');
+    sec.className='cabin-section';
+    sec.innerHTML=
+      `<div class="cabin-title"><span>${cabin.name}</span><span class="cabin-note">$${cabin.price}</span></div>`;
+    const grid=document.createElement('div');
+    grid.className='seat-grid';
+
+    for(let r=0;r<cabin.rows;r++){
+      const row=document.createElement('div');
+      row.className='seat-row';
+      row.innerHTML=`<div class="row-label">${num}</div>`;
+      const block=document.createElement('div');
+      block.className='seat-block';
+
+      cabin.seatsLeft.forEach(l=>block.appendChild(createSeatElement(`${num}${l}`,cabin)));
+      block.appendChild(document.createElement('div')).className='aisle';
+      cabin.seatsRight.forEach(l=>block.appendChild(createSeatElement(`${num}${l}`,cabin)));
+
+      row.appendChild(block);
+      grid.appendChild(row);
+      num++;
+    }
+    sec.appendChild(grid);
+    wrap.appendChild(sec);
+  });
+}
+
+function updateTotals(){
+  const goal=6751;
+  const raised=seats.filter(s=>s.funded).reduce((sum,s)=>sum+s.amount,0);
+  const remain=Math.max(goal-raised,0);
+
+  document.getElementById('raised-amount').textContent=`$${raised.toLocaleString()}`;
+  document.getElementById('remaining-amount').textContent=`$${remain.toLocaleString()}`;
+  document.getElementById('seats-filled').textContent=
+    seats.filter(s=>s.funded).length;
+  document.getElementById('seats-total').textContent=seats.length;
+
+  const progress=goal>0?raised/goal:0;
+  const clamped=Math.max(0,Math.min(progress,1));
+  const percent=Math.round(clamped*100);
+  const fill=document.getElementById('progress-fill');
+  const label=document.getElementById('progress-percent');
+
+  fill.style.width=`${clamped*100}%`;
+  label.textContent=`${percent}% funded`;
+
+  fill.classList.remove('progress-low','progress-mid','progress-high','progress-full');
+  if(progress>=1) fill.classList.add('progress-full');
+  else if(progress>=0.75) fill.classList.add('progress-high');
+  else if(progress>=0.5) fill.classList.add('progress-mid');
+  else fill.classList.add('progress-low');
+}
+
+buildCabins();
+loadSeats();
+updateTotals();
+
+// Plane size toggle
+const bodyEl=document.body;
+const sizeBtn=document.getElementById('plane-size-toggle');
+const sizes=['small','medium','big'];
+
+(function initPlaneSize(){
+  const savedSize=localStorage.getItem('planeSize')||'medium';
+  bodyEl.classList.add(`plane-${savedSize}`);
+  sizeBtn.textContent=`Plane: ${savedSize.charAt(0).toUpperCase()+savedSize.slice(1)}`;
+})();
+
+sizeBtn.addEventListener('click',()=>{
+  let currentIdx=sizes.findIndex(s=>bodyEl.classList.contains(`plane-${s}`));
+  if(currentIdx===-1) currentIdx=1;
+  const nextIdx=(currentIdx+1)%sizes.length;
+  const currentSize=sizes[currentIdx];
+  const nextSize=sizes[nextIdx];
+
+  bodyEl.classList.remove(`plane-${currentSize}`);
+  bodyEl.classList.add(`plane-${nextSize}`);
+  sizeBtn.textContent=`Plane: ${nextSize.charAt(0).toUpperCase()+nextSize.slice(1)}`;
+  localStorage.setItem('planeSize',nextSize);
+});
+</script>
+</body>
+</html>
